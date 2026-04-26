@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# CUDA / build artifacts
+*.cu.o
+*.cubin
+*.fatbin
+*.ptx
+*.sass
+*.ncu-rep
+*.qdrep
+*.nsys-rep
+
+# Generated IR dumps
+ir_dumps/
+results/
+*.json.bak
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

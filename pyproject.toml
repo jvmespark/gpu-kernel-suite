@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=64", "wheel", "torch>=2.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gks"
+version = "0.1.0"
+description = "GPU Kernel Suite: tiled SGEMM, fused softmax+RMSNorm, FlashAttention forward, INT8 quantization, in CUDA / Triton / Pallas."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "GPU Kernel Suite contributors" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering",
+    "Environment :: GPU :: NVIDIA CUDA",
+]
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.3",
+]
+
+[project.optional-dependencies]
+triton = ["triton>=2.3"]
+jax = ["jax[cuda12]>=0.4.30", "jaxlib>=0.4.30"]
+dev = [
+    "pytest>=8.0",
+    "pytest-xdist",
+    "matplotlib>=3.8",
+    "ruff>=0.5",
+    "black>=24.0",
+    "mypy>=1.10",
+    "triton>=2.3",
+]
+
+[project.scripts]
+gks-bench = "gks.profile.cli:bench_main"
+gks-roofline = "gks.profile.cli:roofline_main"
+
+[tool.setuptools]
+packages = { find = { include = ["gks*"] } }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501", "E741"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "cuda: requires CUDA build of the extension",
+    "triton: requires Triton",
+    "pallas: requires JAX/Pallas",
+    "slow: long-running benchmark-style test",
+]

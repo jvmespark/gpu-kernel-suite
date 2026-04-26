@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint tools
+        run: |
+          pip install ruff black
+      - name: ruff
+        run: ruff check gks tests benchmarks tools examples
+      - name: black --check
+        run: black --check gks tests benchmarks tools examples
+
+  cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install package (no CUDA)
+        env:
+          GKS_SKIP_CUDA_BUILD: "1"
+        run: |
+          pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+      - name: pytest (CPU subset)
+        run: |
+          pytest -q tests/test_profile.py
+          python -c "import gks; import gks.reference; import gks.profile"
